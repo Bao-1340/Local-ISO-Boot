@@ -1,0 +1,16 @@
+--- upstream/ventoy_chain.sh
++++ BaoNMT/ventoy_chain.sh
+@@ -483,6 +483,13 @@
+ # Step 5 : Hand over to real init                                  #
+ #                                                                  #
+ ####################################################################
++
++# BaoNMT: detect local source as soon as Linux discovers physical disks.
++if [ "$($BUSYBOX_PATH/hexdump -n 5 -s 455 -e '5/1 "%02x"' "$VTOY_PATH/ventoy_os_param" 2>>"$VTOY_PATH/local-handoff.log")" = "01ca8a5604" ]; then
++    echo "BaoNMT v5.0.6: early handoff worker scheduled" >>"$VTOY_PATH/local-handoff.log"
++    "$BUSYBOX_PATH/sh" -c '. /ventoy/hook/ventoy-hook-lib.sh; bao_wait' >>"$VTOY_PATH/local-handoff.log" 2>&1 &
++fi
++
+ $BUSYBOX_PATH/umount /proc
+ if [ "$rmproc" = "Y" ]; then
+     $BUSYBOX_PATH/rm -rf /proc

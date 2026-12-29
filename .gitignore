@@ -1,0 +1,27 @@
+# Local artifacts and development history
+/_archive/
+/_release_stage/
+/dist/
+/vendor/cache/
+**/__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.iso
+*.img
+*.efi
+*.exe
+*.dll
+*.vmdk
+*.vmx
+*.vmem
+*.vmsn
+*.nvram
+*.scoreboard
+*.7z
+*.zip
+*.tar.gz
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

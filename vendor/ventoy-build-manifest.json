@@ -1,0 +1,25 @@
+{
+  "version": "1.1.19",
+  "mode": "experimental local Linux read-only handoff",
+  "image_sha256": "f456212eb28bcf9403124779b5f418b457656f187a720a6b349897fcb8826423",
+  "image_bytes": 101728768,
+  "efi_sha256": "f1e5cd2fb9bb84aad8e968f28a772d62b929bdd118648d3b6fb44154021f11ca",
+  "boot_sha256": "b57001cea0d773ecafbb81c6f96d1ff81b5c93da3eb10f1b28f52195a382da2d",
+  "core_sha256": "6859cac8791ddddf96baa60b914efa2ef1a5b2d51c4ce91dc190eff5ffbccd23",
+  "disk_uuid": "c344165a-06c3-4eea-a77b-56d44e1040b1",
+  "ventoy_disk_uuid": "0d5144a5-32a9-490a-a020-3561ca8a5604",
+  "efi_start": 133120,
+  "efi_sectors": 65536,
+  "source_image_sha256": "16af869aba70352199e77ed059f9340c692481a16c227a0a8cd10c85119fa9a4",
+  "plugin_path": "/ventoy/ventoy.json",
+  "plugin": {
+    "control": [
+      {
+        "VTOY_DEFAULT_IMAGE": "F2>"
+      }
+    ]
+  },
+  "changed_files": [
+    "VENTOY     /VENTOY~1CPI"
+  ]
+}

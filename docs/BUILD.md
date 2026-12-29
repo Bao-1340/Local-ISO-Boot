@@ -1,0 +1,56 @@
+# Build from source
+
+## Prerequisites
+
+- Windows 10/11 x64 with native .NET Framework 4.x compiler and Windows PowerShell 5.1.
+- Python 3.10+ on PATH (the local v1.0 build used Python 3.15.3).
+- GRUB2 File Manager 7.4.0, English package, extracted `grubfmx64.efi`.
+- Ventoy 1.1.19 Linux release, extracted to a directory containing `boot/boot.img`, `boot/core.img.xz`, `ventoy/version`, and `ventoy/ventoy.disk.img.xz`.
+
+Obtain the exact release dependencies from their original projects; see `vendor/README.md`. The binaries are excluded from Git. Do not use a different version without reviewing the patch ABI and updating the pinned hashes.
+
+## Prepare the build inputs
+
+Copy the upstream unmodified GRUBFM EFI into `vendor/cache/grubfmx64.efi`, then run:
+
+```powershell
+python tools/prepare_boot.py --ventoy-release "D:\Downloads\ventoy-1.1.19"
+```
+
+The preparation tool creates a synthetic GPT carrier file, applies the auto-F2 config, and patches only the Linux hook archive. It does not open a physical disk. It verifies the generated carrier against the reviewed v5.0.6 image hash.
+
+Existing validated cache inputs can be reused. The original tested hashes are:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Upstream GRUBFM EFI | 23630439fce90a2df0fd5fbc745cca07e9a871c5015bca307aecac2b3c449fb9 |
+| Patched launcher | 0dd35ec3556535ac07e0787dc252bc70867afdb397ec8a9d51a4866bc68c7460 |
+| Patched Ventoy carrier | f456212eb28bcf9403124779b5f418b457656f187a720a6b349897fcb8826423 |
+
+## Build
+
+Run from the repository root:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
+```
+
+The script verifies and embeds the assets, compiles the UI, and executes a backend resource self-test without touching firmware. Output: `dist/LocalISOBoot_v1.0.exe`. A same-version executable is never silently overwritten; archive it explicitly before rebuilding.
+
+The Windows installer and file icon are original project contributions. To regenerate the multi-resolution icon, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/New-AppIcon.ps1`. The checked-in ICO is used by default. See `docs/SOURCE_COMPLIANCE.md` for the additional requirements when distributing a binary.
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+The AWK integration tests require an operational GNU awk. A skip is not a pass; run them on a suitable Linux environment before declaring full coverage. The model and archive inspection tests do not boot a real OS.
+
+To exercise the UI layout without installation:
+
+```powershell
+.\dist\LocalISOBoot_v1.0.exe --layout-test .\dist\layout-preview
+```
+
+Check normal/compact windows and test on real 100%, 125%, 150% and 200% display scales. Run real install/uninstall and image tests on snapshot-backed VMs and supported hardware before shipping.

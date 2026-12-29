@@ -1,0 +1,136 @@
+--- upstream/grubfm-init.sh
++++ BaoNMT/grubfm-init.sh
+@@ -14,100 +14,42 @@
+ # You should have received a copy of the GNU General Public License
+ # along with Grub2-FileManager.  If not, see <http://www.gnu.org/licenses/>.
+ 
++# BaoNMT v5.0.6 UEFI x64: separate mapping and Ventoy GRUB.
+ set pager=0;
+ cat --set=modlist ${prefix}/insmod.lst;
+-for module in ${modlist};
+-do
+-  insmod ${module};
+-done;
+-export enable_progress_indicator=0;
+-export grub_secureboot=$"Not available";
+-if [ "${grub_platform}" = "efi" ];
+-then
+-  search -s -f -q /efi/microsoft/boot/bootmgfw.efi;
+-  if [ "${grub_cpu}" = "i386" ];
+-  then
+-    set EFI_ARCH="ia32";
+-  elif [ "${grub_cpu}" = "arm64" ];
+-  then
+-    set EFI_ARCH="aa64";
++for module in ${modlist}; do insmod ${module}; done;
++terminal_output console;
++set bao_path="/BaoNMT_BootLocalISO_v5/ventoy.img";
++echo "BaoNMT BootLocalISO v5.0.6 - direct Ventoy GRUB";
++if search --no-floppy --file --set=bao_disk "${bao_path}"; then
++  set bao_image="(${bao_disk})${bao_path}";
++  echo "[1] Mount GPT disk without auto boot: ${bao_image}";
++  if map --mem --type=HD --first --no_g4d --no_vt --nb "${bao_image}"; then
++    echo "[2] Locate mapped VTOYEFI by FAT UUID D163-042C";
++    ls;
++    if search --no-floppy --fs-uuid --set=bao_efi d163-042c; then
++      echo "[3] VTOYEFI: (${bao_efi})";
++      if [ -f "(${bao_efi})/EFI/BOOT/grubx64_real.efi" ]; then
++        echo "[4] Chainload stock Ventoy GRUB, bypass shim";
++        if chainloader "(${bao_efi})/EFI/BOOT/grubx64_real.efi"; then
++          echo "[5] Starting Ventoy GRUB";
++          boot;
++          echo "ERROR: Ventoy GRUB returned.";
++        else
++          echo "ERROR: Direct EFI chainloader failed.";
++        fi;
++      else
++        echo "ERROR: Ventoy GRUB file missing on VTOYEFI.";
++      fi;
++    else
++      echo "ERROR: Mapped VTOYEFI is not visible to GRUB.";
++    fi;
+   else
+-    set EFI_ARCH="x64";
++    echo "ERROR: RAM disk mapping failed.";
+   fi;
+-  search -s -f -q /efi/boot/boot${EFI_ARCH}.efi;
+-  getenv -t uint8 SecureBoot grub_secureboot;
+-  if [ "${grub_secureboot}" = "1" ];
+-  then
+-    export grub_secureboot=$"Enabled";
+-    sbpolicy -i;
+-  fi;
+-  if [ "${grub_secureboot}" = "0" ];
+-  then
+-    export grub_secureboot=$"Disabled";
+-  fi;
+-  # enable mouse/touchpad
+-  # terminal_input --append mouse;
+ else
+-  search -s -f -q /fmldr;
++  echo "ERROR: Ventoy image not found.";
+ fi;
+-
+-if cpuid -l;
+-then
+-  export CPU=64;
+-else
+-  export CPU=32;
+-fi
+-stat -r -q -s RAM;
+-
+-loadfont ${prefix}/fonts/unicode.xz;
+-
+-export locale_dir=${prefix}/locale;
+-export secondary_locale_dir=${prefix}/locale/fm;
+-
+-source ${prefix}/lang.sh;
+-
+-export grub_disable_esc="1";
+-export gfxmode=1024x768;
+-export gfxpayload=keep;
+-terminal_output gfxterm;
+-set color_normal=white/black;
+-set color_highlight=black/white;
+-
+-if [ "${grub_mb_firmware}" = "unknown" ];
+-then
+-  terminal_input at_keyboard;
+-fi;
+-
+-search --set=aioboot -f -q -n /AIO/grub/grub.cfg;
+-search --set=ventoy -f -q -n /ventoy/ventoy.cpio;
+-
+-export theme_std=${prefix}/themes/slack/theme.txt;
+-export theme_fm=${prefix}/themes/slack/fm.txt;
+-export theme_info=${prefix}/themes/slack/info.txt;
+-export theme_hw_grub=${prefix}/themes/slack/hwinfo/grub.txt;
+-export theme_hw_cpu=${prefix}/themes/slack/hwinfo/cpu.txt;
+-export theme_hw_ram=${prefix}/themes/slack/hwinfo/ram.txt;
+-export theme_hw_board=${prefix}/themes/slack/hwinfo/board.txt;
+-
+-export theme=${theme_std};
+-
+-search --set=user -f -q /boot/grubfm/config;
+-if [ -n "${user}" ];
+-then
+-  grubfm_set -u "${user}";
+-  source (${user})/boot/grubfm/config;
+-fi;
+-
+-export grubfm_lang="${lang}";
+-
+-if [ -z "${aioboot}" -a -z "${ventoy}" ];
+-then
+-  source ${prefix}/pxeinit.sh;
+-  net_detect;
+-fi;
+-if [ "${grub_netboot}" = "1" ];
+-then
+-  configfile ${prefix}/netboot.sh;
+-else
+-  grubfm;
+-fi;
++echo "Press any key to return to firmware.";
++getkey;
++exit;
