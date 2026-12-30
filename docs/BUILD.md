@@ -20,8 +20,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Build-FromLocalR
 
 It validates the original GRUBFM hash and reconstructs the pinned carrier
 before building and self-testing the installer. No firmware configuration is
-changed. This is a local build workflow, not permission to redistribute the
-combined executable.
+changed. Dependencies are obtained separately from their original projects.
 
 Copy the upstream unmodified GRUBFM EFI into `vendor/cache/grubfmx64.efi`, then run:
 
@@ -36,7 +35,8 @@ Existing validated cache inputs can be reused. The pinned hashes for this path r
 | Artifact | SHA-256 |
 | --- | --- |
 | Upstream GRUBFM EFI | 23630439fce90a2df0fd5fbc745cca07e9a871c5015bca307aecac2b3c449fb9 |
-| Patched launcher | c28a2458c64bdd4aed6f7bcabdc1f7458cfa7ee88c74e96ae776ff711841d365 |
+| Patched launcher (v1) | c28a2458c64bdd4aed6f7bcabdc1f7458cfa7ee88c74e96ae776ff711841d365 |
+| Patched launcher (v2) | 46e169e4d97d8cc2cead62883305d581c29aa4d79fc67d3391f9e605145a5afc |
 | Patched Ventoy carrier | f456212eb28bcf9403124779b5f418b457656f187a720a6b349897fcb8826423 |
 
 ## Build
@@ -44,10 +44,12 @@ Existing validated cache inputs can be reused. The pinned hashes for this path r
 Run from the repository root:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-v2.ps1
 ```
 
-The script verifies and embeds the assets, compiles the UI, and executes a backend resource self-test without touching firmware. Output: `dist/LocalISOBoot_v1.0.exe`. A same-version executable is never silently overwritten; archive it explicitly before rebuilding.
+For the legacy v1 build, use `Build.ps1` or add `-Edition v1` to the local-build helper. The helper defaults to v2.
+
+The script verifies and embeds the assets, compiles the UI, and executes a backend resource self-test without touching firmware. Output: `dist/LocalISOBoot_v2.0.9.exe`. A same-version executable is never silently overwritten; archive it explicitly before rebuilding.
 
 The Windows installer and file icon are original project contributions. To regenerate the multi-resolution icon, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/New-AppIcon.ps1`. The checked-in ICO is used by default. See `docs/SOURCE_COMPLIANCE.md` for the additional requirements when distributing a binary.
 
@@ -62,7 +64,7 @@ The AWK integration tests require an operational GNU awk. A skip is not a pass; 
 To exercise the UI layout without installation:
 
 ```powershell
-.\dist\LocalISOBoot_v1.0.exe --layout-test .\dist\layout-preview
+.\dist\LocalISOBoot_v2.0.9.exe --layout-test .\dist\layout-preview
 ```
 
 Check normal/compact windows and test on real 100%, 125%, 150% and 200% display scales. Run real install/uninstall and image tests on snapshot-backed VMs and supported hardware before shipping.

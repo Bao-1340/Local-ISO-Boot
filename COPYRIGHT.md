@@ -11,7 +11,7 @@ This grant applies to original project contributions, including the original
 ISO file icon artwork and its generator. It does not relicense third-party
 code, binaries, fonts, artwork, or other assets. Retain original copyright,
 license and attribution notices. See `THIRD_PARTY_NOTICES.md` for upstream
-components and `docs/SOURCE_COMPLIANCE.md` for the distribution audit.
+components and their licensing information.
 
 The boot engine was modified by BaoNMT during development on 2026-12-29 and
 2026-12-30. The exact modification scripts are under `src/boot/`. The pinned

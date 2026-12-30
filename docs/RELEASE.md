@@ -1,26 +1,23 @@
-# Release checklist — v1.0
+# Release checklist - v2.0.9 candidate
 
-- [x] Freeze the tested v5.0.6 carrier; pin revised launcher with new path and unused WinPE bundles removed.
-- [x] Reported physical boot: Hiren, Mint, Kali, Veeam.
-- [x] Public product branding and versioned UEFI entry.
-- [x] Local EXE build and embedded resource self-test.
-- [x] ISO icon embedded and license viewer; upstream license files collected.
-- [x] Payload inventory and exact three boot-script diffs generated.
-- [x] 24 offline tests passed (six GNU awk runtime tests skipped).
-- [x] New/legacy path-selection fixtures passed; all 43 collected upstream notice resources verified byte-for-byte; normal and compact layout render passed.
-- [x] Upstream tag checkouts acquired; candidate source archives retained locally. Three unused GRUBFM WinPE bundles excluded from the revised EFI launcher.
-- [x] BaoNMT reported successful testing of the revised v1.0 path/launcher build; precise regression matrix not supplied.
-- [x] Clean source-only ZIP expanded into isolated staging; reconstructed carrier and launcher matched pinned hashes, EXE compiled and backend self-test passed. No boot assets included in the source-only ZIP.
-- [ ] Verify fresh v1.0 Install, F12 boot and Uninstall on an actual machine.
-- [ ] Regression test all ISO files in the Windows test VM.
-- [ ] Windows Setup source access and full installation to a disposable target.
-- [ ] More physical hardware (AMD, SATA, multiple NVMe, varied UEFI firmware).
-- [ ] Validate 100–200% DPI and small windows on interactive desktops.
-- [ ] Execute the six AWK runtime tests on a supported environment.
-- [x] BaoNMT approved GPL-3.0-or-later for original project code; LICENSE and COPYRIGHT.md added.
-- [ ] Assemble complete corresponding source and license notices for redistributed upstream components, including modified scripts and build instructions. Verify exact source revisions; upstream links alone are not a completed compliance audit.
-- [ ] Decide code-signing approach (currently unsigned).
-- [ ] Review files to be committed for private logs, ISO media, machine identifiers, credentials and binaries.
-- [ ] Create GitHub repository and release only after owner approval.
+## Local validation
 
-The upstream tags are collected; the audit remains blocked on exact transitive source and asset redistribution permissions, including the Microsoft Boot Manager inside the Ventoy carrier. See `docs/SOURCE_COMPLIANCE.md` and the component register. Do not publish the combined EXE yet. A source-only publication is an alternative; see `docs/BUILD.md`. The release process and repository publication are controlled by BaoNMT.
+- [x] Fresh v2.0.9 build on 2026-12-30, embedded resource/backend self-test and unchanged pinned launcher/carrier hashes.
+- [x] Offline regression rerun on 2026-12-30: 26 Python tests passed, six GNU awk tests skipped; six PowerShell suites passed (including ACL, rollback, cleanup, ISO library and release review).
+- [x] Render five pages in English and Vietnamese at two window sizes.
+- [x] Check reduced extraction, reject carrier omission for mutating commands, nonfatal history write failure and staged-image recovery.
+- [x] Owner reported v2.0.7 working; no claim of an exhaustive v2.0.9 hardware or ISO matrix.
+- [ ] Validate fresh Install, Check, Boot to Local ISO Boot Menu, F12, Repair, Move, Backup/Restore and Uninstall on snapshot-backed Win10/11, including physical hardware and varied storage layouts.
+- [ ] Test full Windows installation on disposable target, varied Linux/rescue ISO and GUI 100-200% DPI.
+- [ ] Run six skipped GNU awk tests in supported environment.
+- [ ] Decide code signing; executable currently unsigned.
+
+## Publication
+
+- Source-only archive excludes local binary cache, ISO files, executable builds, private logs and temporary project history. GitHub-generated source archives are original project source, not complete upstream corresponding source.
+- Build locally using separately obtained pinned inputs; see [BUILD.md](BUILD.md).
+- Include applicable copyright and license notices; follow the component licenses for distribution. Binary publication remains gated on confirming corresponding-source availability and third-party redistribution rights, including Microsoft Boot Manager in the carrier.
+- Keep previous releases and tags for rollback rather than replacing published artifacts. See [v2.0.9 release notes](releases/v2.0.9.md). Release notes should distinguish the app version (v2.0.9) from the stable engine/F12 label (v2.0).
+- Owner controls GitHub push and release. No automatic publication from Build-v2.ps1.
+
+See the previous v1 checklist in Git history and [validation](VALIDATION.md) for the original test baseline.

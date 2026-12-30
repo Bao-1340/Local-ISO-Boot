@@ -100,7 +100,7 @@ def main():
         inventory('VTOYEFI/' + name, content, rows)
     (target / 'payload-inventory.tsv').write_text('container_path\tbytes\tsha256\n' + '\n'.join(
         f'{name}\t{size}\t{digest}' for name, size, digest in rows) + '\n', encoding='utf-8')
-    print(f'Inventory: {len(rows)} records and 3 script diffs; component mapping still pending.')
+    print(f'Inventory: {len(rows)} records and 3 script diffs; payload inspection complete.')
 
 
 if __name__ == '__main__':

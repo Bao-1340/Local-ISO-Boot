@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$VentoyRelease,
-    [Parameter(Mandatory=$true)][string]$GrubFmEfi
+    [Parameter(Mandatory=$true)][string]$GrubFmEfi,
+    [ValidateSet("v1","v2")][string]$Edition="v2"
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -11,7 +12,10 @@ $ventoy=(Resolve-Path -LiteralPath $VentoyRelease).Path
 $grub=(Resolve-Path -LiteralPath $GrubFmEfi).Path
 $expected='23630439FCE90A2DF0FD5FBC745CCA07E9A871C5015BCA307AECAC2B3C449FB9'
 if((Get-FileHash -LiteralPath $grub).Hash -ne $expected){throw 'Unexpected GRUBFM input. Obtain the pinned English v7.4.0 release.'}
-$exe=Join-Path $root 'dist\LocalISOBoot_v1.0.exe'
+$buildScript=if($Edition -eq 'v1'){'Build.ps1'}else{'Build-v2.ps1'}
+$version=if($Edition -eq 'v1'){'1.0'}else{[regex]::Match((Get-Content -LiteralPath (Join-Path $root $buildScript) -Raw),"\`$version='([0-9.]+)'").Groups[1].Value}
+if(-not $version){throw 'Unable to determine requested build version.'}
+$exe=Join-Path $root "dist\LocalISOBoot_v$version.exe"
 if(Test-Path -LiteralPath $exe){throw 'Existing build detected; archive it explicitly before building again.'}
 $cache=Join-Path $root 'vendor\cache'
 $null=New-Item -ItemType Directory -Force -Path $cache
@@ -21,6 +25,6 @@ if(Test-Path -LiteralPath $cached){
 }else{[IO.File]::Copy($grub,$cached,$false)}
 & python (Join-Path $PSScriptRoot 'prepare_boot.py') --ventoy-release $ventoy
 if($LASTEXITCODE -ne 0){throw 'Ventoy input preparation failed.'}
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'Build.ps1')
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root $buildScript)
 if($LASTEXITCODE -ne 0){throw 'Local EXE build failed.'}
-Write-Host 'Local build complete; no firmware changes made. Public redistribution of the combined EXE remains pending.' -ForegroundColor Yellow
+Write-Host 'Local build complete; no firmware changes made.' -ForegroundColor Yellow

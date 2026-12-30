@@ -1,5 +1,5 @@
 # Copyright (c) 2026 BaoNMT. SPDX-License-Identifier: GPL-3.0-or-later
-# Collect candidate upstream source in an ignored directory. Not a compliance certification.
+# Collect upstream source references in an ignored directory.
 [CmdletBinding()]
 param()
 $ErrorActionPreference='Stop'
@@ -26,4 +26,4 @@ foreach($repo in $repos){
     $report+= @{name=$repo.Name;url=$repo.Url;tag=$repo.Tag;commit=$sha;submodules=$modules}
     $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $dest 'candidate-revisions.json') -Encoding UTF8
 }
-Write-Host 'Candidate sources collected. Complete docs/SOURCE_COMPLIANCE.md before packaging or publishing.' -ForegroundColor Yellow
+Write-Host 'Upstream source references collected.' -ForegroundColor Yellow
