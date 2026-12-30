@@ -13,6 +13,7 @@ code, binaries, fonts, artwork, or other assets. Retain original copyright,
 license and attribution notices. See `THIRD_PARTY_NOTICES.md` for upstream
 components and `docs/SOURCE_COMPLIANCE.md` for the distribution audit.
 
-The boot engine was modified by BaoNMT during development on 2026-12-29.
-The exact modification scripts are under `src/boot/`. The pinned tested boot
-payload is preserved; this notice documents the date without changing its bytes.
+The boot engine was modified by BaoNMT during development on 2026-12-29 and
+2026-12-30. The exact modification scripts are under `src/boot/`. The pinned
+tested Ventoy carrier is preserved; the launcher path and included helper
+archives were revised and require fresh boot validation.

@@ -192,7 +192,12 @@ namespace BaoNMT.BootLocalISO {
             using(Form f=new Form { Text="LocalISO Boot - Licenses", Icon=Icon, StartPosition=FormStartPosition.CenterParent, Size=new Size(760,590), MinimumSize=new Size(420,300) }) {
                 TextBox t=new TextBox { Dock=DockStyle.Fill, Multiline=true, ReadOnly=true, WordWrap=true, ScrollBars=ScrollBars.Vertical, Font=new Font("Segoe UI",10F) };
                 StringBuilder content=new StringBuilder();
-                foreach(string name in new[]{"license.Copyright", "license.ThirdParty", "license.GPL"}) {
+                var names=new System.Collections.Generic.List<string>(new[]{"license.Copyright", "license.ThirdParty", "license.GPL"});
+                var upstream=new System.Collections.Generic.List<string>();
+                foreach(string resource in Assembly.GetExecutingAssembly().GetManifestResourceNames()) if(resource.StartsWith("license.upstream.",StringComparison.Ordinal)) upstream.Add(resource);
+                upstream.Sort(StringComparer.Ordinal); names.AddRange(upstream);
+                foreach(string name in names) {
+                    if(name.StartsWith("license.upstream.",StringComparison.Ordinal)) content.AppendLine("===== "+name.Substring("license.upstream.".Length)+" =====");
                     using(Stream stream=Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
                     using(StreamReader reader=new StreamReader(stream)) content.AppendLine(reader.ReadToEnd()).AppendLine();
                 }
@@ -251,8 +256,10 @@ namespace BaoNMT.BootLocalISO {
                     Append("INFO","Verifying the installed entry and EFI file...",Neutral);
                     code=await Task.Run(()=>RunEngine(work,"Status"));
                 } else if(code==0 && command=="Check") {
-                    string state=Path.Combine(Environment.GetEnvironmentVariable("SystemDrive")+"\\","BaoNMT_BootLocalISO_v5","state.json");
-                    if(File.Exists(state)) { Append("INFO","Existing installation detected; checking ownership and SHA-256.",Neutral); code=await Task.Run(()=>RunEngine(work,"Status")); }
+                    string systemRoot=Environment.GetEnvironmentVariable("SystemDrive")+"\\";
+                    string state=Path.Combine(systemRoot,"LocalISOBoot","state.json");
+                    string oldState=Path.Combine(systemRoot,"BaoNMT_BootLocalISO_v5","state.json");
+                    if(File.Exists(state)||File.Exists(oldState)) { Append("INFO","Existing installation detected; checking ownership and SHA-256.",Neutral); code=await Task.Run(()=>RunEngine(work,"Status")); }
                     else Append("INFO","No managed installation found.",Neutral);
                 }
                 if(code!=0) throw new InvalidOperationException("PowerShell exit code "+code+". Review errors above. Existing recovery state is preserved.");

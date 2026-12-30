@@ -11,6 +11,18 @@ Obtain the exact release dependencies from their original projects; see `vendor/
 
 ## Prepare the build inputs
 
+For a clean source-only checkout, obtain the pinned upstream archives from the
+original projects, extract them locally, then run the local-build helper:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Build-FromLocalRelease.ps1 -VentoyRelease "D:\Downloads\ventoy-1.1.19" -GrubFmEfi "D:\Downloads\grubfmx64.efi"
+```
+
+It validates the original GRUBFM hash and reconstructs the pinned carrier
+before building and self-testing the installer. No firmware configuration is
+changed. This is a local build workflow, not permission to redistribute the
+combined executable.
+
 Copy the upstream unmodified GRUBFM EFI into `vendor/cache/grubfmx64.efi`, then run:
 
 ```powershell
@@ -19,12 +31,12 @@ python tools/prepare_boot.py --ventoy-release "D:\Downloads\ventoy-1.1.19"
 
 The preparation tool creates a synthetic GPT carrier file, applies the auto-F2 config, and patches only the Linux hook archive. It does not open a physical disk. It verifies the generated carrier against the reviewed v5.0.6 image hash.
 
-Existing validated cache inputs can be reused. The original tested hashes are:
+Existing validated cache inputs can be reused. The pinned hashes for this path revision are:
 
 | Artifact | SHA-256 |
 | --- | --- |
 | Upstream GRUBFM EFI | 23630439fce90a2df0fd5fbc745cca07e9a871c5015bca307aecac2b3c449fb9 |
-| Patched launcher | 0dd35ec3556535ac07e0787dc252bc70867afdb397ec8a9d51a4866bc68c7460 |
+| Patched launcher | c28a2458c64bdd4aed6f7bcabdc1f7458cfa7ee88c74e96ae776ff711841d365 |
 | Patched Ventoy carrier | f456212eb28bcf9403124779b5f418b457656f187a720a6b349897fcb8826423 |
 
 ## Build

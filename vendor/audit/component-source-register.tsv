@@ -1,0 +1,23 @@
+component	version_or_identity	local_evidence	source_location	status
+GRUBFM scripts	7.4.0 cba50f363763c4639e2bf059335f656ddccf5f0c	Pinned checkout and matches	https://github.com/a1ive/grub2-filemanager/tree/v7.4.0	Source tree obtained; bundled GRUB and assets separate
+a1ive GRUB EFI	2.05-20210104-ea502952d	Version string in pinned PE; arch/x64/builtin.lst and config.cfg	https://github.com/a1ive/grub/commit/ea502952d	Candidate commit prefix identified; full object ID and build config not verified
+Ventoy code	1.1.19 ddea24e438671d4ce84e2223ae050ad9f5e0766c	Pinned checkout and matches	https://github.com/ventoy/Ventoy/tree/v1.1.19	Source tree obtained; external dependencies separate
+Ventoy GRUB2	2.04 plus Ventoy MOD_SRC	GRUB2/buildgrub.sh and DOC/BuildVentoyFromSource.txt	https://ftp.gnu.org/gnu/grub/grub-2.04.tar.xz	Base source archive needed; patches present
+EDK2	edk2-stable201911 plus Ventoy mods	EDK2/build.sh and DOC/BuildVentoyFromSource.txt	https://codeload.github.com/tianocore/edk2/zip/edk2-stable201911	Base source source archive needed; patches present
+EFI filesystem drivers	pbatard/efifs revision not established	EDK2/efiffs and build documentation	https://github.com/pbatard/efifs	Exact revision and deps open
+BusyBox	1.32.0, 1.30.0, 1.27.1, 1.31.0 (documented variants)	BUSYBOX/build.txt, configs and DOC sections 5.2-5.7,5.11	https://busybox.net/downloads/	Candidate base versions; exact binary configs open
+device-mapper	1.02.28	DMSETUP/build.txt; dmsetup64 version string	http://vault.centos.org/5.3/os/SRPMS/device-mapper-1.02.28-2.el5.src.rpm	Source RPM and statically linked libc sources needed
+dietlibc	0.34	DMSETUP/build.txt	https://www.fefe.de/dietlibc/dietlibc-0.34.tar.xz	Candidate source archive needed
+musl	1.2.1	DOC/BuildVentoyFromSource.txt	https://musl.libc.org/releases/musl-1.2.1.tar.gz	Candidate source archive needed
+libfuse	2.9.9	FUSEISO/build_libfuse.sh	https://codeload.github.com/libfuse/libfuse/zip/fuse-2.9.9	Candidate source archive needed
+exfat	1.3.0	ExFAT build scripts; source archive in checkout	Ventoy pinned checkout	Source archive present; exact build review pending
+squashfs-tools	4.4	SQUASHFS/build.txt and source tree; binary version string	Ventoy pinned checkout	Modified code and compression dependency review pending
+iPXE	3fe683e candidate	IPXE source archive and build script	Ventoy pinned checkout	Source archive present; build configuration review pending
+wimboot	2.7.3	wimboot/build.sh and source directory	Ventoy pinned checkout	Source present; exact builds review pending
+cryptsetup	1.7 series; exact patch version unknown	cryptsetup/cryptsetup-build.txt	https://mirrors.edge.kernel.org/pub/linux/utils/cryptsetup/v1.7/	Exact version and statically linked dependencies open
+syslinux MEMDISK	6.03	DOC/BuildVentoyFromSource.txt section 5.9	https://mirrors.edge.kernel.org/pub/linux/utils/boot/syslinux/syslinux-6.03.tar.gz	Candidate source archive needed
+ImDisk	2.0.10	DOC section 5.8 and matching payload hashes	https://www.ltr-data.se/opencode.html	Exact source archive and notices open
+7-Zip Extra	19.00	DOC section 5.12 and license-7z.txt	https://www.7-zip.org/download.html	Exact source and license review open
+Shim / MokManager	Rocky Linux 9.8 x86_64; IA32 UEFIinSecureBoot release	BLOB_List.md and matching hashes	Rocky Linux source RPMs; upstream Super-UEFIinSecureBoot-Disk	Exact RPM versions/build config open
+Microsoft Boot Manager	10.0.18362.329	common_bootmgr.xz exact payload match, PE version metadata	Microsoft Windows	Redistribution permission NOT established; binary release blocked
+Ventoy logo	Ahmad Hania CC BY-NC-SA 3.0	License/license-logo.txt; background asset match	Ventoy pinned checkout	Asset-specific attribution and commercial limitations open

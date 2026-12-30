@@ -1,5 +1,6 @@
-"""Pin and repack the upstream GRUBFM init only, to boot the adjacent Ventoy IMG.
+"""Pin and repack GRUBFM init to boot the adjacent Ventoy IMG.
 No EFI executable code, sections or module layout are modified.
+Drop unused GRUBFM WinPE bundles (one includes Microsoft Boot Manager).
 """
 import pathlib
 import sys
@@ -12,7 +13,7 @@ set pager=0;
 cat --set=modlist ${prefix}/insmod.lst;
 for module in ${modlist}; do insmod ${module}; done;
 terminal_output console;
-set bao_path="/BaoNMT_BootLocalISO_v5/ventoy.img";
+set bao_path="/LocalISOBoot/ventoy.img";
 echo "BaoNMT BootLocalISO v5.0.6 - direct Ventoy GRUB";
 if search --no-floppy --file --set=bao_disk "${bao_path}"; then
   set bao_image="(${bao_disk})${bao_path}";
@@ -61,11 +62,14 @@ def main():
     original = entries(raw)
     target = BASE + 'init.sh'
     assert sum(n == target for n, h, v in original) == 1
-    # No other file or executable is changed. Keep the original notice in init.
+    # Keep the original notice in init; unused WinPE helpers are not needed by
+    # the direct Ventoy chainloader and must not be redistributed by this app.
     prev = next(v for n,h,v in original if n == target)
     notice = prev.split(b'set pager=0;',1)[0]
     replacement = notice + INIT.encode()
-    changed = [(n,h,replacement if n == target else v) for n,h,v in original]
+    excluded = {BASE + name for name in ('wimboot.xz', 'explorer.xz', 'install.xz')}
+    assert excluded <= {n for n,h,v in original}, 'Unexpected WinPE bundle layout'
+    changed = [(n,h,replacement if n == target else v) for n,h,v in original if n not in excluded]
     compressed = lzma.compress(pack(changed), check=d.check, preset=9|lzma.PRESET_EXTREME)
     if len(compressed) > span:
         raise ValueError('Repacked init does not fit pinned module')

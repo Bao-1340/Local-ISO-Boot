@@ -29,6 +29,7 @@ $locked = $false
 try {
     $locked = $mutex.WaitOne(0)
     if (-not $locked) { throw 'Another IsoBoot operation is running.' }
+    Select-InstallDirectory
     $p = Get-Platform
     $ids = [IsoBoot.Firmware]::DecodeOrder($p.BootOrder)
     $p | Select-Object OSDrive, SecureBoot, PartitionGuid, @{n='Disk';e={$_.Disk.Number}}, @{n='ESPBytes';e={$_.Esp.Size}} | Format-List
@@ -158,7 +159,7 @@ try {
             if ([IO.Directory]::Exists($dir)) { [IO.Directory]::Delete($dir,$false) }
         }
         # Retain backup outside the ESP for manual recovery/audit.
-        $archive = Join-Path $env:ProgramData ('BaoNMT_BootLocalISO_v5-removed-' + [guid]::NewGuid().ToString('N'))
+        $archive = Join-Path $env:ProgramData ('LocalISOBoot-removed-' + [guid]::NewGuid().ToString('N'))
         Move-Item -LiteralPath $script:StateDir -Destination $archive
         Write-Host "Uninstalled. Recovery record archived at $archive."
     }

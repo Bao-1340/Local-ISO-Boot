@@ -26,7 +26,7 @@ try {
     & python (Join-Path $boot 'prepare_launcher.py') $Payload $loader
     if($LASTEXITCODE -ne 0){throw 'EFI launcher preparation failed.'}
     $loaderHash=(Get-FileHash -LiteralPath $loader).Hash
-    if($loaderHash -ine '0dd35ec3556535ac07e0787dc252bc70867afdb397ec8a9d51a4866bc68c7460'){throw 'Launcher differs from hardware-tested engine.'}
+    if($loaderHash -ine 'c28a2458c64bdd4aed6f7bcabdc1f7458cfa7ee88c74e96ae776ff711841d365'){throw 'Launcher differs from pinned LocalISOBoot path revision.'}
     . (Join-Path $build 'src\Common.ps1')
     $null=Assert-Payload $loader $loaderHash
     $null=Assert-Image $image $imageHash
@@ -36,6 +36,12 @@ try {
     ('namespace BaoNMT.BootLocalISO {{ internal static class EngineInfo {{ public const string Hash="{0}"; public const string ImageHash="{1}"; public const string CompressedHash="{2}"; }} }}' -f $loaderHash,$imageHash,$compressedHash) | Set-Content -LiteralPath $info -Encoding ASCII
     $csc=Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     $args=@('/nologo','/target:winexe','/platform:x64','/optimize+',('/out:'+$out),('/win32manifest:'+(Join-Path $app 'app.manifest')),('/win32icon:'+(Join-Path $app 'assets\LocalISOBoot.ico')),'/r:System.dll','/r:System.Core.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll',('/resource:'+(Join-Path $projectRoot 'LICENSE')+',license.GPL'),('/resource:'+(Join-Path $projectRoot 'COPYRIGHT.md')+',license.Copyright'),('/resource:'+(Join-Path $projectRoot 'THIRD_PARTY_NOTICES.md')+',license.ThirdParty'),('/resource:'+(Join-Path $build 'IsoBoot.ps1')+',engine.IsoBoot.ps1'),('/resource:'+(Join-Path $build 'src\Common.ps1')+',engine.Common.ps1'),('/resource:'+(Join-Path $build 'src\Firmware.cs')+',engine.Firmware.cs'),('/resource:'+$loader+',engine.grubfmx64.efi'),('/resource:'+$gzip+',engine.ventoy.img.gz'),(Join-Path $app 'Main.cs'),(Join-Path $app 'AssemblyInfo.cs'),$info)
+    # Retain the upstream license files verbatim as individual embedded resources.
+    $upstreamLicenses=Join-Path $projectRoot 'licenses\upstream'
+    foreach($license in (Get-ChildItem -LiteralPath $upstreamLicenses -Recurse -File | Sort-Object FullName)) {
+        $name=$license.FullName.Substring($upstreamLicenses.Length+1).Replace('\','.')
+        $args+=('/resource:'+$license.FullName+',license.upstream.'+$name)
+    }
     & $csc @args
     if($LASTEXITCODE -ne 0){throw "C# compilation failed: $LASTEXITCODE"}
     $env:BAONMT_SELF_TEST_LOG=Join-Path $dist 'self-test.log'

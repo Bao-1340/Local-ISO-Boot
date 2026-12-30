@@ -36,12 +36,28 @@ The utility never disables Secure Boot or BitLocker. It does not support legacy 
 3. Click **Check EFI** and review the result.
 4. If upgrading from a v5 development build, click **Uninstall** first, then **Check EFI** again.
 5. Click **Install** and wait for the verification result.
-6. Restart and open the firmware boot menu (often F12, F8 or Esc, depending on the PC).
+6. Restart and open the firmware boot menu using the key for your laptop (see below).
 7. Select **LocalISO Boot v1.0**, browse to an ISO and choose its boot mode.
 
 To remove the utility, start the EXE, click **Uninstall**, and check the log. The installer removes only the verified managed entry and files; it does not remove your ISO files.
 
 Do not format or overwrite the disk/partition holding a running ISO. A Windows or Linux installer may need a separate target disk, especially when the source is on the disk being modified.
+
+### Boot menu keys for popular laptops
+
+Restart the computer and press the appropriate key as soon as the manufacturer's logo appears. Select **LocalISO Boot v1.0** from the one-time UEFI boot menu, then press Enter.
+
+| Manufacturer / series | One-time boot menu | Notes |
+| --- | --- | --- |
+| Dell (Latitude, Inspiron, XPS, Alienware) | `F12` | [Dell support](https://www.dell.com/support/kbdoc/en-us/000126121/access-uefi-bios-system-setup-from-windows-on-your-dell-system) |
+| HP (EliteBook, ProBook, Pavilion, Envy, OMEN) | `Esc`, then `F9` | Startup Menu -> Boot Device Options. [HP support](https://support.hp.com/in-en/document/ish_6930187-6931079-16) |
+| Lenovo (ThinkPad, ThinkBook, IdeaPad, Legion) | `F12` or `Fn+F12` | Some IdeaPad models also have a Novo button. [Lenovo support](https://support.lenovo.com/us/en/solutions/ht104668/) |
+| ASUS (VivoBook, Zenbook, TUF, ROG) | `Esc` | From full shutdown, hold Esc while powering on; alternatively, use Boot Menu (`F8` on supported UEFI screens). [ASUS support](https://www.asus.com/global/support/faq/1013017/) |
+| Acer (Aspire, Swift, Nitro, Predator) | `F12` | Some models require enabling F12 Boot Menu in firmware setup (`F2`). [Acer support](https://community.acer.com/en/kb/articles/563-why-cant-i-get-the-f12-boot-menu-to-work-on-my-notebook-or-netbook) |
+| MSI (Modern, Prestige, Katana, Raider) | `F11` | Tap repeatedly at startup. [MSI support](https://www.msi.com/support/technical_details/NB_OS_USB_Device_Detection) |
+| Toshiba / Dynabook (Satellite, Tecra, Portégé) | `F12` | Model-dependent. [Dynabook support](https://support.dynabook.com/support/viewContentDetail?contentId=403623) |
+
+The keys above are typical, not a guarantee for every model or firmware revision. If a hotkey is missed, try restarting again, using the built-in keyboard, or holding `Fn` with the relevant function key. The firmware setup may also offer a one-time Boot Override option. Do not change the UEFI boot mode or permanent boot order just to select LocalISO Boot. If the entry is missing, return to Windows and run **Check EFI**.
 
 ## Compatibility
 
@@ -56,7 +72,7 @@ The development engine was reported booting successfully on an ASUS laptop with 
 | Windows 10/11 installation | Pending |
 | Other distributions and rescue images | Pending |
 
-These results describe reaching a usable environment, not a completed OS installation or restore operation. The v1.0 installer embeds the exact tested launcher and disk image; its packaging and layout have been checked separately. No universal ISO compatibility is claimed.
+These results describe reaching a usable environment, not a completed OS installation or restore operation. The v1.0 installer embeds the tested disk image and a launcher revised to find it in `%SystemDrive%\LocalISOBoot`. BaoNMT reported successful testing of this revised build on 2026-12-30; individual ISO regression details were not supplied. No universal ISO compatibility is claimed.
 
 ## How it works
 

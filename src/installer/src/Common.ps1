@@ -1,13 +1,30 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $script:Root = Split-Path $PSScriptRoot -Parent
-$script:StateDir = Join-Path ($env:SystemDrive + '\') 'BaoNMT_BootLocalISO_v5'
+$script:NewStateDir = Join-Path ($env:SystemDrive + '\') 'LocalISOBoot'
+$script:LegacyStateDir = Join-Path ($env:SystemDrive + '\') 'BaoNMT_BootLocalISO_v5'
+$script:StateDir = $script:NewStateDir
 $script:StateFile = Join-Path $script:StateDir 'state.json'
 $script:ImageTarget = Join-Path $script:StateDir 'ventoy.img'
 $script:EfiPath = '\EFI\BaoNMTBootLocalISO_v5\launcher.efi'
 $script:Label = 'LocalISO Boot v1.0'
 $script:RelativeDir = 'EFI\BaoNMTBootLocalISO_v5'
 if (-not ('IsoBoot.Firmware' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'Firmware.cs') }
+
+# Resolve ownership only after the operation mutex is held. A legacy directory
+# may be uninstalled but is never silently renamed or overwritten.
+function Select-InstallDirectory {
+    $newExists = Test-Path -LiteralPath $script:NewStateDir
+    $oldExists = Test-Path -LiteralPath $script:LegacyStateDir
+    if ($newExists -and $oldExists) { throw 'Both new and legacy data directories exist. Inspect recovery state before proceeding.' }
+    $script:StateDir = if ($oldExists) { $script:LegacyStateDir } else { $script:NewStateDir }
+    if (Test-Path -LiteralPath $script:StateDir) {
+        $item=Get-Item -LiteralPath $script:StateDir -Force
+        if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Data path is not a normal directory; refusing changes.' }
+    }
+    $script:StateFile = Join-Path $script:StateDir 'state.json'
+    $script:ImageTarget = Join-Path $script:StateDir 'ventoy.img'
+}
 
 function Assert-Admin {
     $p = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())

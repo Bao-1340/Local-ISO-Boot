@@ -1,0 +1,20 @@
+﻿[
+    {
+        "submodules":  [
+
+                       ],
+        "url":  "https://github.com/ventoy/Ventoy.git",
+        "name":  "Ventoy",
+        "commit":  "ddea24e438671d4ce84e2223ae050ad9f5e0766c",
+        "tag":  "v1.1.19"
+    },
+    {
+        "submodules":  [
+
+                       ],
+        "url":  "https://github.com/a1ive/grub2-filemanager.git",
+        "name":  "grub2-filemanager",
+        "commit":  "cba50f363763c4639e2bf059335f656ddccf5f0c",
+        "tag":  "v7.4.0"
+    }
+]

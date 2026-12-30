@@ -24,7 +24,7 @@
 -    set EFI_ARCH="aa64";
 +for module in ${modlist}; do insmod ${module}; done;
 +terminal_output console;
-+set bao_path="/BaoNMT_BootLocalISO_v5/ventoy.img";
++set bao_path="/LocalISOBoot/ventoy.img";
 +echo "BaoNMT BootLocalISO v5.0.6 - direct Ventoy GRUB";
 +if search --no-floppy --file --set=bao_disk "${bao_path}"; then
 +  set bao_image="(${bao_disk})${bao_path}";

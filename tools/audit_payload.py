@@ -80,7 +80,7 @@ def main():
         sys.argv = ['prepare_launcher.py', str(ROOT / 'vendor/cache/grubfmx64.efi'), str(out)]
         launcher.main()
         patched = out.read_bytes()
-    assert sha(patched) == '0dd35ec3556535ac07e0787dc252bc70867afdb397ec8a9d51a4866bc68c7460'
+    assert sha(patched) == 'c28a2458c64bdd4aed6f7bcabdc1f7458cfa7ee88c74e96ae776ff711841d365'
     changed_cpio = cpio_map(lzma.LZMADecompressor().decompress(patched[e.OFFSET:]))
     before, after = hook_scripts(base), hook_scripts(image)
     before['grubfm-init.sh'] = original_cpio[e.BASE + 'init.sh']
