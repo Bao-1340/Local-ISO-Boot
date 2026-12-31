@@ -1,5 +1,14 @@
 # Changelog
 
+## v3.0.0 (local test candidate) - 2026-12-31
+
+- Automatically verify existing managed installation at startup and display prominent color-coded status.
+- Hide the reboot action and show a disabled instruction until the installation is verified healthy.
+- Remove ISO Library and Diagnostics from the main GUI; retain engine checks and CLI troubleshooting.
+- Move Boot Request history to Settings as Setting History, add flag icons for EN/VI, and add Help with About and How to boot.
+- Keep the v2.0 engine, data paths, EFI label, carrier and launcher unchanged.
+- Build, embedded self-test, mocked probe and layout checks passed; physical firmware/reboot validation and publication pending.
+
 ## v2.0.9 (release candidate)
 
 - Simplify author credits and public documentation; keep third-party notices and source references.

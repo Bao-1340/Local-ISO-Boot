@@ -4,7 +4,7 @@
 
 LocalISO Boot is a Windows utility by **BaoNMT** that adds a dedicated UEFI boot option. It starts a bundled Ventoy-based environment and opens the file browser, so you can select an ISO from an internal drive without preparing removable media.
 
-**Current source version: v2.0.9 (release candidate).** The v2 family adds selectable engine storage, a bilingual dashboard and recovery tools. This is a community utility, not an official Ventoy product. See the [v2.0.9 release notes](docs/releases/v2.0.9.md), [release checklist](docs/RELEASE.md) and [validation status](docs/V2.md) before deploying.
+**Current local development version: v3.0.0 (test candidate, not published).** The new dashboard automatically verifies installation, gates reboot on verified health, and simplifies navigation. The boot engine remains v2.0. See [v3 guide](docs/V3.md), [v3 release notes](docs/releases/v3.0.0.md) and [v2 baseline](docs/releases/v2.0.9.md). This is a community utility, not an official Ventoy product.
 
 ## Features
 
@@ -12,8 +12,9 @@ LocalISO Boot is a Windows utility by **BaoNMT** that adds a dedicated UEFI boot
 - Single portable Windows executable, English by default, Vietnamese available.
 - One-time restart directly into Local ISO Boot or select it from the firmware boot menu.
 - Browse ISO files directly in Ventoy (auto-F2); no USB or copying the full selected ISO to RAM by the local Linux mapping path.
-- Choose or move engine storage to an eligible internal drive; ISO library scan and format inspection.
-- Check EFI, Install, Uninstall, Repair, Backup, Restore and diagnostic log export.
+- Choose or move engine storage to an eligible internal drive. Browse ISOs from the boot menu itself.
+- Automatic installation status, gated reboot, Check EFI, Install, Uninstall, Repair, Backup, Restore and log export.
+- Settings with Setting History; Help with About and boot menu hotkeys.
 - No partition resizing, formatting, or replacement of Windows Boot Manager.
 - Small EFI footprint: approximately 7.3 MiB for the launcher; 11.3 MiB free required including reserve.
 
@@ -33,11 +34,11 @@ The utility never disables Secure Boot or BitLocker. It does not support legacy 
 ## Getting started
 
 1. Back up important data and make sure Windows recovery media is available.
-2. Build or obtain the matching `LocalISOBoot_v2.0.9.exe` from a verified release. Approve the Windows elevation prompt.
-3. Click **Check EFI** and review the result.
+2. Build the local `LocalISOBoot_v3.0.0.exe` test candidate or obtain the matching executable from a verified release. Approve the Windows elevation prompt.
+3. Review the automatically checked installation status on Overview. Click **Check EFI** if further detail is needed.
 4. Choose an eligible engine storage drive. If v1 is already installed, v2 installs alongside it; remove v1 with its matching installer only after testing v2.
 5. Click **Install** and wait for the verification result.
-6. Click **Boot to Local ISO Boot Menu**, or restart and open the firmware boot menu using the key for your laptop (see below).
+6. Once the status is verified as installed, click **Boot to Local ISO Boot Menu**, or restart and open the firmware boot menu using the key for your laptop (see below).
 7. Select **LocalISO Boot v2.0**, browse to an ISO and choose its boot mode.
 
 To remove the utility, start the EXE, click **Uninstall**, and check the log. The installer removes only the verified managed entry and files; it does not remove your ISO files.
@@ -94,8 +95,10 @@ The installer records ownership of the boot entry, installed file hashes and the
 See [Building from source](docs/BUILD.md) for exact dependency versions, reproducible image preparation, and build commands. See [Architecture and recovery](docs/ARCHITECTURE.md) for the lifecycle and diagnostic details.
 
 ```text
-src/v2/app/      Current Windows Forms interface and assembly metadata
-src/v2/installer/ Current PowerShell installer and native UEFI API wrapper
+src/v3/app/       Current Windows Forms interface and assembly metadata
+src/v3/installer/ Current PowerShell entry point and startup probe
+src/v2/app/       Preserved v2 Windows Forms interface
+src/v2/installer/ Preserved v2 installer and shared engine/native UEFI API wrapper
 src/app/         Legacy v1 interface
 src/installer/   Legacy v1 installer
 src/boot/        Boot image construction, GRUB launcher and Linux handoff
@@ -124,5 +127,7 @@ Original LocalISO Boot contributions are licensed under **GPL-3.0-or-later**. Se
 The project source archive contains LocalISO Boot source and build tools. Upstream dependencies are obtained separately as described in [Building from source](docs/BUILD.md).
 
 ## Validation status
+
+V3.0.0 was built locally on 2026-12-31. Embedded self-test, offline regression, mocked startup probe and 32 layout snapshots passed; 7 Python tests were skipped. Real installation, reboot, firmware and DPI acceptance are pending. See [v3 validation](docs/V3.md).
 
 BaoNMT reported successful use of v2.0.7. v2.0.9 is a maintenance candidate; the boot payload is unchanged. On 2026-12-30 a fresh build and embedded backend self-test passed, along with 26 Python tests (six skipped without GNU awk) and six PowerShell suites. See [v2 build and validation](docs/V2.md) for the remaining hardware acceptance tests. The v1 compatibility results above do not imply universal v2 ISO compatibility.

@@ -36,7 +36,7 @@ Existing validated cache inputs can be reused. The pinned hashes for this path r
 | --- | --- |
 | Upstream GRUBFM EFI | 23630439fce90a2df0fd5fbc745cca07e9a871c5015bca307aecac2b3c449fb9 |
 | Patched launcher (v1) | c28a2458c64bdd4aed6f7bcabdc1f7458cfa7ee88c74e96ae776ff711841d365 |
-| Patched launcher (v2) | 46e169e4d97d8cc2cead62883305d581c29aa4d79fc67d3391f9e605145a5afc |
+| Patched launcher (v2/v3) | 46e169e4d97d8cc2cead62883305d581c29aa4d79fc67d3391f9e605145a5afc |
 | Patched Ventoy carrier | f456212eb28bcf9403124779b5f418b457656f187a720a6b349897fcb8826423 |
 
 ## Build
@@ -44,12 +44,12 @@ Existing validated cache inputs can be reused. The pinned hashes for this path r
 Run from the repository root:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-v2.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Build-v3.ps1
 ```
 
-For the legacy v1 build, use `Build.ps1` or add `-Edition v1` to the local-build helper. The helper defaults to v2.
+Use `-Edition v3` with the local-build helper to build v3 from the pinned inputs. For v2, use `Build-v2.ps1` or `-Edition v2` (helper default). For v1, use `Build.ps1` or `-Edition v1`.
 
-The script verifies and embeds the assets, compiles the UI, and executes a backend resource self-test without touching firmware. Output: `dist/LocalISOBoot_v2.0.9.exe`. A same-version executable is never silently overwritten; archive it explicitly before rebuilding.
+The script verifies and embeds the assets, compiles the UI, and executes a backend resource self-test without touching firmware. Output: `dist/LocalISOBoot_v3.0.0.exe` for v3. A same-version executable is never silently overwritten; archive it explicitly before rebuilding.
 
 The Windows installer and file icon are original project contributions. To regenerate the multi-resolution icon, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/New-AppIcon.ps1`. The checked-in ICO is used by default. See `docs/SOURCE_COMPLIANCE.md` for the additional requirements when distributing a binary.
 
@@ -64,7 +64,9 @@ The AWK integration tests require an operational GNU awk. A skip is not a pass; 
 To exercise the UI layout without installation:
 
 ```powershell
-.\dist\LocalISOBoot_v2.0.9.exe --layout-test .\dist\layout-preview
+.\dist\LocalISOBoot_v3.0.0.exe --layout-test .\dist\layout-preview-v3.0.0
 ```
+
+For v3 startup detection fixtures, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/test_v3_probe.ps1`. To package original project source after a verified build, run `python tools/pack_project_source.py --edition v3`.
 
 Check normal/compact windows and test on real 100%, 125%, 150% and 200% display scales. Run real install/uninstall and image tests on snapshot-backed VMs and supported hardware before shipping.

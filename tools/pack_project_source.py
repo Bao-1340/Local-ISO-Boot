@@ -10,16 +10,16 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP = ('LICENSE', 'COPYRIGHT.md', 'README.md', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md',
-       'Build.ps1', 'Build-v2.ps1', '.gitignore', '.gitattributes')
+       'Build.ps1', 'Build-v2.ps1', 'Build-v3.ps1', '.gitignore', '.gitattributes')
 DIRS = ('src', 'tests', 'tools', 'docs', 'licenses', 'vendor')
 ALLOWED = {'.cs', '.ps1', '.py', '.sh', '.manifest', '.md', '.txt', '.json', '.ico', '.tsv', '.patch'}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--edition", choices=("v1", "v2"), default="v2")
+    parser.add_argument("--edition", choices=("v1", "v2", "v3"), default="v2")
     args = parser.parse_args()
-    version = "1.0" if args.edition == "v1" else re.search(r"\$version='([0-9.]+)'", (ROOT / "Build-v2.ps1").read_text()).group(1)
+    version = "1.0" if args.edition == "v1" else re.search(r"\$version='([0-9.]+)'", (ROOT / f"Build-{args.edition}.ps1").read_text()).group(1)
     files = [ROOT / x for x in TOP]
     for folder in DIRS:
         for path in (ROOT / folder).rglob('*'):

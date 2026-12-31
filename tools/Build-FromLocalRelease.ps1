@@ -4,7 +4,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$VentoyRelease,
     [Parameter(Mandatory=$true)][string]$GrubFmEfi,
-    [ValidateSet("v1","v2")][string]$Edition="v2"
+    [ValidateSet("v1","v2","v3")][string]$Edition="v2"
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
@@ -12,7 +12,7 @@ $ventoy=(Resolve-Path -LiteralPath $VentoyRelease).Path
 $grub=(Resolve-Path -LiteralPath $GrubFmEfi).Path
 $expected='23630439FCE90A2DF0FD5FBC745CCA07E9A871C5015BCA307AECAC2B3C449FB9'
 if((Get-FileHash -LiteralPath $grub).Hash -ne $expected){throw 'Unexpected GRUBFM input. Obtain the pinned English v7.4.0 release.'}
-$buildScript=if($Edition -eq 'v1'){'Build.ps1'}else{'Build-v2.ps1'}
+$buildScript=if($Edition -eq 'v1'){'Build.ps1'}else{"Build-$Edition.ps1"}
 $version=if($Edition -eq 'v1'){'1.0'}else{[regex]::Match((Get-Content -LiteralPath (Join-Path $root $buildScript) -Raw),"\`$version='([0-9.]+)'").Groups[1].Value}
 if(-not $version){throw 'Unable to determine requested build version.'}
 $exe=Join-Path $root "dist\LocalISOBoot_v$version.exe"
